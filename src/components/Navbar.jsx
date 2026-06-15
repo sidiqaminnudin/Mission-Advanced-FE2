@@ -36,6 +36,7 @@ export default function Navbar() {
           <li><Link to="/series">Series</Link></li>
           <li><Link to="/" className="active" aria-current="page">Film</Link></li>
           <li><Link to="/mylist">Daftar Saya</Link></li>
+          <li><Link to="/movies">🎬 Movie Manager</Link></li>
         </ul>
       </div>
       <div className="nav-right">

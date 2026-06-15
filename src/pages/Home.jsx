@@ -1,13 +1,26 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
 import { useAuth } from '../contexts/AuthContext'
 import Navbar from '../components/Navbar'
+import {
+  fetchMovies,
+  selectMovies,
+  selectLoading,
+  selectError,
+} from '../store/redux/slices/movieSlice'
 import '../styles/Home.css'
 
 export default function Home() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const dispatch = useDispatch()
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
+
+  // ---- STEP 4: Ambil state movie dari Redux menggunakan useSelector ----
+  const apiMovies = useSelector(selectMovies)
+  const apiLoading = useSelector(selectLoading)
+  const apiError = useSelector(selectError)
 
   useEffect(() => {
     // Redirect to login if not authenticated
@@ -15,6 +28,13 @@ export default function Home() {
       navigate('/login')
     }
   }, [isAuthenticated, navigate])
+
+  // ---- STEP 4: Dispatch fetchMovies saat komponen mount ----
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(fetchMovies())
+    }
+  }, [dispatch, isAuthenticated])
 
   if (!isAuthenticated) {
     return null
@@ -48,6 +68,69 @@ export default function Home() {
       </header>
 
       <main className="content-wrapper" id="main-content">
+
+        {/* ======================================================
+            SECTION: Film dari API (Redux State)
+            - Data di-fetch dari MockAPI menggunakan Redux Thunk
+            - Ditampilkan menggunakan useSelector
+            ====================================================== */}
+        <section className="movie-section" aria-labelledby="api-movies" style={{ marginBottom: '32px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <h3 className="section-title" id="api-movies" style={{ margin: 0 }}>
+              🎬 Film dari API (Redux State)
+            </h3>
+            <Link
+              to="/movies"
+              style={{
+                color: '#e50914',
+                fontSize: '0.85rem',
+                textDecoration: 'none',
+                fontWeight: '600',
+              }}
+            >
+              Kelola Semua Film →
+            </Link>
+          </div>
+
+          {apiLoading && (
+            <div style={{ color: '#aaa', padding: '20px 0', fontSize: '0.9rem' }}>
+              ⏳ Memuat data dari API...
+            </div>
+          )}
+
+          {apiError && (
+            <div style={{
+              background: '#3d1515',
+              border: '1px solid #e53e3e',
+              color: '#fc8181',
+              padding: '10px 14px',
+              borderRadius: '6px',
+              fontSize: '0.85rem',
+            }}>
+              ❌ Gagal memuat data API: {apiError}
+            </div>
+          )}
+
+          {!apiLoading && !apiError && apiMovies.length === 0 && (
+            <div style={{ color: '#666', padding: '20px 0', fontSize: '0.9rem' }}>
+              Belum ada film di database.{' '}
+              <Link to="/movies" style={{ color: '#e50914' }}>
+                Tambahkan sekarang →
+              </Link>
+            </div>
+          )}
+
+          {!apiLoading && apiMovies.length > 0 && (
+            <div className="movie-scroll-container">
+              {apiMovies.slice(0, 10).map((movie) => (
+                <ApiMovieCard key={movie.id} movie={movie} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ====================================================== */}
+
         <section className="movie-section" aria-labelledby="continue-watching">
           <h3 className="section-title" id="continue-watching">Melanjutkan Tonton Film</h3>
           <div className="movie-scroll-container">
@@ -149,6 +232,24 @@ export default function Home() {
           </div>
         </div>
       </footer>
+    </div>
+  )
+}
+
+// ApiMovieCard Component - menampilkan film dari Redux state
+function ApiMovieCard({ movie }) {
+  return (
+    <div className="movie-card portrait" role="listitem" style={{ position: 'relative' }}>
+      {movie.image ? (
+        <img src={movie.image} alt={movie.title || 'Movie poster'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.target.style.display = 'none' }} />
+      ) : (
+        <div style={{ width: '100%', height: '100%', background: '#2a2a2a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem' }}>🎬</div>
+      )}
+      <div className="card-overlay">
+        <h4>{movie.title || 'Tanpa Judul'}</h4>
+        {movie.rating && <span>⭐ {movie.rating}/10</span>}
+      </div>
+      {movie.genre && <div className="badge-new">{movie.genre}</div>}
     </div>
   )
 }

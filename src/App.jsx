@@ -8,6 +8,7 @@ import Series from './pages/Series'
 import MyList from './pages/MyList'
 import Profile from './pages/Profile'
 import Upgrade from './pages/Upgrade'
+import MovieManager from './pages/MovieManager'
 import './styles/App.css'
 
 function App() {
@@ -22,6 +23,8 @@ function App() {
           <Route path="/mylist" element={<MyList />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/upgrade" element={<Upgrade />} />
+          {/* Route baru: Movie Manager (Redux CRUD) */}
+          <Route path="/movies" element={<MovieManager />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </MyListProvider>
